@@ -190,7 +190,7 @@ const HCLK = `url('data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://w
 const CHEV = `url('data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 15"><path d="M1.5 1.5 7.5 7.5 1.5 13.5" fill="none" stroke="black" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>')}')`;
 const PLUS = `url('data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18"><path d="M9 3v12M3 9h12" fill="none" stroke="black" stroke-width="2.2" stroke-linecap="round"/></svg>')}')`;
 const TOGGLE = ["light", "switch", "fan", "input_boolean", "humidifier", "cover", "lock"];
-const PANELS = { light: "light", cover: "cover", fan: "fan", climate: "thermostat", humidifier: "humidifier", lock: "lock", plant: "plant", media_player: "media", vacuum: "vacuum" };
+const PANELS = { light: "light", cover: "cover", fan: "fan", climate: "thermostat", humidifier: "humidifier", lock: "lock", alarm_control_panel: "alarm", plant: "plant", media_player: "media", vacuum: "vacuum" };
 const TEAL = "var(--hemma-color-teal, #00C3D0)", YEL = "var(--hemma-color-yellow, #FFCC00)";
 const FALLBACK_C = "var(--hemma-icon-fallback-color, rgba(255,255,255,0.95))";
 const ON_COLOR = { light: YEL, fan: TEAL, humidifier: TEAL, climate: TEAL, vacuum: "var(--hemma-badge-vacuum-color, var(--hemma-color-orange, #FF9230))", cover: TEAL, media_player: TEAL, lock: TEAL, plant: YEL };
@@ -6450,6 +6450,7 @@ class HemmaNativePanel extends HTMLElement {
       server: { type: "custom:hemma-server-panel", name: V.room_name || "", entity: e, entity_memory: V.entity_memory || null, entity_disk: V.entity_disk || null, entity_status: V.entity_status || null },
       plex_recently_added: { type: "custom:hemma-recent-panel", hide_spoilers: V.hide_spoilers === true },
       lock: { type: "custom:hemma-lock-panel", name: nm, locks: Array.isArray(V.locks) ? V.locks : [], battery: V.battery_entities || {}, show_battery: V.show_battery === true, doors: V.door_sensors || {} },
+      alarm: { type: "custom:hemma-alarm-panel", name: nm },
       thermostat: Object.assign(nm ? { name: nm } : {}, Number(V.temp_step) ? { temp_step: Number(V.temp_step) } : {}),
       cover: { type: "custom:hemma-cover-panel", entity: V.cover_entity || e, name: nm, covers: Array.isArray(V.covers) ? V.covers : [] },
       light: { type: "custom:hemma-light-panel", name: nm, lights: Array.isArray(V.lights) && V.lights.length ? V.lights : undefined },

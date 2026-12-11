@@ -1932,5 +1932,22 @@
   "studio.mock_song_title": "Song Title",
   "studio.mock_artist": "Artist",
   "studio.mock_sunny": "Sunny",
-  "studio.mock_high_low": "H:{high}° L:{low}°"
+  "studio.mock_high_low": "H:{high}° L:{low}°",
+  "alarm.title": "Alarm",
+  "alarm.disarmed": "Disarmed",
+  "alarm.armed_home": "Armed Home",
+  "alarm.armed_away": "Armed Away",
+  "alarm.armed_night": "Armed Night",
+  "alarm.armed_vacation": "Armed Vacation",
+  "alarm.armed_custom": "Armed Custom",
+  "alarm.arming": "Arming…",
+  "alarm.pending": "Pending…",
+  "alarm.disarming": "Disarming…",
+  "alarm.triggered": "Triggered",
+  "alarm.home": "Home",
+  "alarm.away": "Away",
+  "alarm.night": "Night",
+  "alarm.vacation": "Vacation",
+  "alarm.custom": "Custom",
+  "alarm.disarm": "Disarm"
 }

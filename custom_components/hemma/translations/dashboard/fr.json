@@ -1881,5 +1881,22 @@
   "studio.turn_red_below": "Passer au rouge en dessous de",
   "studio.wait": "Attendre",
   "studio.when_idle": "En cas d'inactivité",
-  "studio.when_turned_sideways": "En mode paysage"
+  "studio.when_turned_sideways": "En mode paysage",
+  "alarm.title": "Alarme",
+  "alarm.disarmed": "Désarmée",
+  "alarm.armed_home": "Armée (Domicile)",
+  "alarm.armed_away": "Armée (Absent)",
+  "alarm.armed_night": "Armée (Nuit)",
+  "alarm.armed_vacation": "Armée (Vacances)",
+  "alarm.armed_custom": "Armée (Personnalisé)",
+  "alarm.arming": "Armement…",
+  "alarm.pending": "En attente…",
+  "alarm.disarming": "Désarmement…",
+  "alarm.triggered": "Déclenchée",
+  "alarm.home": "Domicile",
+  "alarm.away": "Absent",
+  "alarm.night": "Nuit",
+  "alarm.vacation": "Vacances",
+  "alarm.custom": "Personnalisé",
+  "alarm.disarm": "Désactiver"
 }

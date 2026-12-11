@@ -41,7 +41,7 @@
     blue: '#0088FF', ice: '#3cd3fe', teal: '#00C3D0', mint: '#00C8B3', green: '#30D158', gold: '#e5a00d', neutral: '#CDCDCF',
   };
   const STATUS_POP = { vacuum: 'hemma-vacuum-panel', light: 'hemma-light-panel', fan: 'hemma-fan-panel', humidifier: 'hemma-humidifier-panel', cover: 'hemma-cover-panel',
-    lock: 'hemma-lock-panel', media_player: 'hemma-media-panel', climate: 'hemma-thermostat-panel' };
+    lock: 'hemma-lock-panel', alarm_control_panel: 'hemma-alarm-panel', media_player: 'hemma-media-panel', climate: 'hemma-thermostat-panel' };
   const STATUS_POP_STYLE = { 'hemma-vacuum-panel': '--popup-min-width: 300px; --popup-max-width: 300px; --popup-min-width-narrow: 300px; --hemma-popup-radius: 34px; --hemma-popup-tint: rgba(0, 0, 5, 0.16);' };
   const colorOf = (key) => (COLORS[key] ? `var(--hemma-color-${key}, ${COLORS[key]})` : 'var(--hemma-color-neutral, #CDCDCF)');
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -1242,6 +1242,204 @@ ${PILL_CSS}    @media (max-width: 768px) { .lpill { position: fixed; height: 52p
     }
   }
   if (!customElements.get('hemma-lock-panel')) customElements.define('hemma-lock-panel', HemmaLockPanel);
+  const ALARM_CSS = `
+    .wrap.alrm { justify-content: flex-start; gap: 14px; }
+    .alrm-hero { flex: none; width: 88px; height: 88px; border-radius: 50%; margin: 14px 0 6px; display: grid; place-items: center;
+      background: rgba(var(--hv-pd, 0,0,0),0.24); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+      transition: background-color .35s ease, box-shadow .35s ease; }
+    .alrm-hero i { width: 38px; height: 38px; display: block; background: var(--al-ic, rgba(var(--hv-pk, 255,255,255),0.85));
+      -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; transition: background-color .3s ease; }
+    .alrm-hero.armed { background: var(--hemma-color-teal, #00C3D0); box-shadow: 0 10px 28px -10px rgba(0,195,208,0.65); }
+    .alrm-hero.armed i, .alrm-hero.busy i, .alrm-hero.trig i { background: #fff; }
+    .alrm-hero.busy { background: var(--hemma-color-orange, #FF9230); animation: hemma-lock-pulse 1s ease-in-out infinite alternate; }
+    .alrm-hero.trig { background: var(--hemma-color-red, #FF4245); box-shadow: 0 10px 30px -8px rgba(255,66,69,0.75); animation: hemma-lock-pulse .65s ease-in-out infinite alternate; }
+    .alrm-modes { flex: none; width: 100%; display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: auto; margin-bottom: 44px; }
+    .alrm-modes.two { grid-template-columns: 1fr 1fr; }
+    .alrm-btn { height: 54px; border: 0; border-radius: 18px; padding: 0 16px; font: inherit; font-size: 15px; font-weight: 600;
+      color: var(--hv-pi, #fff); background: rgba(var(--hv-pd, 0,0,0),0.24); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: background-color .22s ease, transform .14s ease, filter .18s ease; -webkit-tap-highlight-color: transparent; }
+    .alrm-btn:active { transform: scale(0.97); }
+    @media (hover: hover) { .alrm-btn:hover { filter: brightness(1.12); } }
+    .alrm-btn.act { background: var(--hemma-color-teal, #00C3D0); color: #fff; }
+    .alrm-btn.disarm.act { background: rgba(var(--hv-pk, 255,255,255),0.22); }
+    .alrm-btn.disarm.wide { grid-column: 1 / -1; }
+    .alrm-btn i { width: 19px; height: 19px; flex: none; display: block; background: currentColor; -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+    .alrm-pin { flex: 1 1 auto; width: 100%; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding-bottom: 40px; }
+    .wrap.pin .alrm-hero, .wrap.pin .alrm-modes { display: none; }
+    .wrap.pin .alrm-pin { display: flex; }
+    .alrm-pin-lbl { font-size: 13.5px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.78); }
+    .alrm-dots { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 24px; padding: 4px 12px; }
+    .alrm-dots span { width: 11px; height: 11px; border-radius: 50%; background: rgba(var(--hv-pk, 255,255,255),0.22); transition: background-color .15s ease, transform .15s ease; }
+    .alrm-dots span.on { background: var(--hv-pi, #fff); transform: scale(1.1); }
+    .alrm-pad { display: grid; grid-template-columns: repeat(3, 66px); gap: 10px; }
+    .alrm-k { width: 66px; height: 54px; border: 0; border-radius: 18px; font: inherit; font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums;
+      color: var(--hv-pi, #fff); background: rgba(var(--hv-pd, 0,0,0),0.26); cursor: pointer; display: grid; place-items: center;
+      transition: background-color .14s ease, transform .1s ease; -webkit-tap-highlight-color: transparent; }
+    .alrm-k:active { transform: scale(0.94); background: rgba(var(--hv-pk, 255,255,255),0.24); }
+    .alrm-k.fn { font-size: 14px; font-weight: 600; color: rgba(var(--hv-pk2, 235,235,245),0.8); }
+    .alrm-pin-acts { display: flex; gap: 10px; width: 218px; margin-top: 4px; }
+    .alrm-pin-acts button { flex: 1; height: 44px; border: 0; border-radius: 16px; font: inherit; font-size: 14.5px; font-weight: 600; cursor: pointer;
+      color: var(--hv-pi, #fff); background: rgba(var(--hv-pd, 0,0,0),0.26); }
+    .alrm-pin-acts button.ok { background: var(--hemma-color-teal, #00C3D0); color: #fff; }
+    .alrm-pin-acts button.ok:disabled { opacity: 0.4; cursor: default; }
+    .alrm-txt { width: 218px; height: 44px; border: 0; border-radius: 14px; padding: 0 14px; box-sizing: border-box; font: inherit; font-size: 16px;
+      color: var(--hv-pi, #fff); background: rgba(var(--hv-pd, 0,0,0),0.32); text-align: center; outline: none; }
+  `;
+  class HemmaAlarmPanel extends HTMLElement {
+    constructor() { super(); this.attachShadow({ mode: 'open' }); this._pin = ''; this._pending = null; }
+    setConfig(c) { this._config = c || {}; this._built = false; }
+    getCardSize() { return 8; }
+    set hass(h) { this._hass = h; if (!this._built) this._build(); else this._paint(); }
+    hemmaHero() {
+      const hero = this.shadowRoot.querySelector('.alrm-hero');
+      return hero ? { el: hero, icon: hero.querySelector('i'), fill: hero } : null;
+    }
+    _st() { return this._config && this._config.entity && this._hass && this._hass.states[this._config.entity]; }
+    _name() {
+      const st = this._st();
+      return this._config.name || String((st && st.attributes && st.attributes.friendly_name) || (this._config && this._config.entity) || T('alarm.title', 'Alarm'));
+    }
+    _stateLabel(st) {
+      const s = st.state, a = st.attributes || {};
+      const map = {
+        disarmed: T('alarm.disarmed', 'Disarmed'),
+        armed_home: T('alarm.armed_home', 'Armed Home'),
+        armed_away: T('alarm.armed_away', 'Armed Away'),
+        armed_night: T('alarm.armed_night', 'Armed Night'),
+        armed_vacation: T('alarm.armed_vacation', 'Armed Vacation'),
+        armed_custom_bypass: T('alarm.armed_custom', 'Armed Custom'),
+        arming: T('alarm.arming', 'Arming…'),
+        pending: T('alarm.pending', 'Pending…'),
+        disarming: T('alarm.disarming', 'Disarming…'),
+        triggered: T('alarm.triggered', 'Triggered'),
+      };
+      const base = map[s] || (this._hass.formatEntityState ? this._hass.formatEntityState(st) : s);
+      const sec = Number(a.exitSecondsLeft || a.entrySecondsLeft || 0);
+      return sec > 0 ? `${base} · ${sec}s` : base;
+    }
+    _modes(st) {
+      const f = Number((st && st.attributes && st.attributes.supported_features) || 0);
+      const out = [];
+      if (f & 1) out.push({ id: 'armed_home', svc: 'alarm_arm_home', label: T('alarm.home', 'Home'), icon: 'home' });
+      if (f & 2) out.push({ id: 'armed_away', svc: 'alarm_arm_away', label: T('alarm.away', 'Away'), icon: 'lock-fill' });
+      if (f & 4) out.push({ id: 'armed_night', svc: 'alarm_arm_night', label: T('alarm.night', 'Night'), icon: 'alarm-fill' });
+      if (f & 32) out.push({ id: 'armed_vacation', svc: 'alarm_arm_vacation', label: T('alarm.vacation', 'Vacation'), icon: 'alarm-fill' });
+      if (f & 16) out.push({ id: 'armed_custom_bypass', svc: 'alarm_arm_custom_bypass', label: T('alarm.custom', 'Custom'), icon: 'alarm-fill' });
+      out.push({ id: 'disarmed', svc: 'alarm_disarm', label: T('alarm.disarm', 'Disarm'), icon: 'lock-open-fill', disarm: true });
+      return out;
+    }
+    _needsCode(st, svc) {
+      const a = (st && st.attributes) || {};
+      if (!a.code_format) return false;
+      if (svc === 'alarm_disarm') return true;
+      return a.code_arm_required !== false;
+    }
+    _build() {
+      if (!this._config || !this._hass) return;
+      this._built = true;
+      const root = this.shadowRoot;
+      root.innerHTML = `<style>${SHEET_CSS}${BIG_CSS}${ALARM_CSS}</style>`
+        + `<div class="wrap alrm">`
+        + `<div class="hd"><b></b><span></span></div>`
+        + `<div class="alrm-hero"><i></i></div>`
+        + `<div class="alrm-modes"></div>`
+        + `<div class="alrm-pin">`
+        + `<div class="alrm-pin-lbl"></div>`
+        + `<div class="alrm-dots"></div>`
+        + `<input type="password" class="alrm-txt" style="display:none" autocomplete="off" />`
+        + `<div class="alrm-pad">${['1','2','3','4','5','6','7','8','9','C','0','⌫'].map((k) => `<button type="button" class="alrm-k${k === 'C' || k === '⌫' ? ' fn' : ''}" data-k="${k}">${k}</button>`).join('')}</div>`
+        + `<div class="alrm-pin-acts"><button type="button" class="cancel">${esc(T('native.cancel', 'Cancel'))}</button><button type="button" class="ok" disabled>${esc(T('native.done', 'Confirm'))}</button></div>`
+        + `</div>`
+        + `<button type="button" class="corner gear" aria-label="${esc(T('lights.settings', 'Settings'))}"><i style="--i:url(&quot;${GEAR_SOLID}&quot;)"></i></button>`
+        + `</div>`;
+      root.querySelector('.gear').onclick = () => this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: this._config.entity }, bubbles: true, composed: true }));
+      root.querySelectorAll('.alrm-k').forEach((b) => {
+        b.onclick = () => {
+          const k = b.dataset.k;
+          if (k === 'C') this._pin = '';
+          else if (k === '⌫') this._pin = this._pin.slice(0, -1);
+          else if (this._pin.length < 12) this._pin += k;
+          this._paintPin();
+        };
+      });
+      const txt = root.querySelector('.alrm-txt');
+      txt.oninput = () => { this._pin = txt.value; this._paintPin(); };
+      txt.onkeydown = (e) => { if (e.key === 'Enter' && this._pin) this._submitPin(); };
+      root.querySelector('.alrm-pin-acts .cancel').onclick = () => this._closePin();
+      root.querySelector('.alrm-pin-acts .ok').onclick = () => this._submitPin();
+      this._paint();
+    }
+    _openPin(mode, fmt) {
+      this._pending = mode;
+      this._pin = '';
+      const root = this.shadowRoot, isText = fmt === 'text';
+      root.querySelector('.wrap').classList.add('pin');
+      root.querySelector('.alrm-pin-lbl').textContent = mode.label;
+      root.querySelector('.alrm-dots').style.display = isText ? 'none' : 'flex';
+      root.querySelector('.alrm-pad').style.display = isText ? 'none' : 'grid';
+      const txt = root.querySelector('.alrm-txt');
+      txt.style.display = isText ? 'block' : 'none';
+      txt.value = '';
+      if (isText) setTimeout(() => txt.focus(), 40);
+      this._paintPin();
+    }
+    _closePin() {
+      this._pending = null;
+      this._pin = '';
+      this.shadowRoot.querySelector('.wrap').classList.remove('pin');
+    }
+    _paintPin() {
+      const root = this.shadowRoot, n = this._pin.length, slots = Math.max(4, n);
+      root.querySelector('.alrm-dots').innerHTML = Array.from({ length: slots }, (_, i) => `<span class="${i < n ? 'on' : ''}"></span>`).join('');
+      root.querySelector('.alrm-pin-acts .ok').disabled = !n;
+    }
+    _submitPin() {
+      if (!this._pending || !this._pin) return;
+      const svc = this._pending.svc, code = this._pin;
+      this._closePin();
+      this._call(svc, code);
+    }
+    _call(svc, code) {
+      const data = { entity_id: this._config.entity };
+      if (code) data.code = code;
+      this._hass.callService('alarm_control_panel', svc, data).catch(() => {});
+    }
+    _paint() {
+      const st = this._st(), root = this.shadowRoot;
+      if (!st || !root.querySelector('.hd')) return;
+      const s = st.state;
+      const armed = s.indexOf('armed_') === 0;
+      const busy = s === 'arming' || s === 'pending' || s === 'disarming';
+      const trig = s === 'triggered';
+      root.querySelector('.hd b').textContent = this._name();
+      root.querySelector('.hd span').textContent = this._stateLabel(st);
+      const hero = root.querySelector('.alrm-hero');
+      hero.className = 'alrm-hero' + (trig ? ' trig' : busy ? ' busy' : armed ? ' armed' : '');
+      const ic = trig ? 'exclamation' : armed ? 'alarm-fill' : 'alarm';
+      hero.querySelector('i').style.setProperty('--i', `url('${iconUrl(ic)}')`);
+      const modes = this._modes(st);
+      const box = root.querySelector('.alrm-modes');
+      box.classList.toggle('two', modes.length >= 3);
+      const html = modes.map((m) => {
+        const act = s === m.id;
+        const wide = m.disarm && (modes.length % 2 === 1);
+        return `<button type="button" class="alrm-btn${act ? ' act' : ''}${m.disarm ? ' disarm' : ''}${wide ? ' wide' : ''}" data-svc="${esc(m.svc)}" data-id="${esc(m.id)}"><i style="--i:url('${escU(iconUrl(m.icon))}')"></i><span>${esc(m.label)}</span></button>`;
+      }).join('');
+      if (swapHTML(box, html)) {
+        box.querySelectorAll('.alrm-btn').forEach((b) => {
+          b.onclick = () => {
+            const cur = this._st();
+            if (!cur) return;
+            const m = modes.find((x) => x.svc === b.dataset.svc);
+            if (!m) return;
+            if (this._needsCode(cur, m.svc)) this._openPin(m, cur.attributes && cur.attributes.code_format);
+            else this._call(m.svc);
+          };
+        });
+      }
+    }
+  }
+  if (!customElements.get('hemma-alarm-panel')) customElements.define('hemma-alarm-panel', HemmaAlarmPanel);
   const COVER_CSS = `
     .cover .ctl { overflow: hidden; }
     .ctl .fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--hemma-color-teal, #00C3D0); transition: height .35s cubic-bezier(0.32, 0.72, 0, 1); }
